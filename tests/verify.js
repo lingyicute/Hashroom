@@ -679,6 +679,12 @@ async function main() {
   }
   assert.strictEqual(parseExpected(`${spaced}  trailing garbage`).invalid, true);
   assert.strictEqual(parseExpected(`sha256sum ${spaced.slice(0, -1)}  release.iso`).malformed.strayLength, 63);
+  for (const line of [`${sha256}  stdin`, `${sha256} *stdin`, `SHA256 hash of stdin:\n${sha256}`, `SHA256 (./stdin) = ${sha256}`]) {
+    const parsed = parseExpected(line);
+    assert.deepStrictEqual(parsed.files, [{file: 'stdin', path: 'stdin'}], line);
+    assert.strictEqual(entriesForFile(parsed.entries, 'stdin', parsed.files).entries.length, 1, line);
+    assert.strictEqual(entriesForFile(parsed.entries, 'other.iso', parsed.files).entries.length, 0, line);
+  }
   // 从标准输入计算时 coreutils 打印 -，OpenSSL 打印 (stdin)：都不是文件名，应当比对当前文件。
   for (const line of [`${sha256}  -`, `${sha256} *-`, `${sha256} -`, `\\${sha256}  -`, `SHA2-256(stdin)= ${sha256}`, `(stdin)= ${sha256}`, `SHA256 (stdin) = ${sha256}`]) {
     const parsed = parseExpected(line);
