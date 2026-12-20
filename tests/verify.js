@@ -685,8 +685,12 @@ async function main() {
     assert.strictEqual(entriesForFile(parsed.entries, 'stdin', parsed.files).entries.length, 1, line);
     assert.strictEqual(entriesForFile(parsed.entries, 'other.iso', parsed.files).entries.length, 0, line);
   }
+  const dashFile = parseExpected(`SHA256 hash of -:\n${sha256}`);
+  assert.deepStrictEqual(dashFile.files, [{file: '-', path: '-'}]);
+  assert.strictEqual(entriesForFile(dashFile.entries, '-', dashFile.files).entries.length, 1);
+  assert.strictEqual(entriesForFile(dashFile.entries, 'other.iso', dashFile.files).entries.length, 0);
   // 从标准输入计算时 coreutils 打印 -，OpenSSL 打印 (stdin)：都不是文件名，应当比对当前文件。
-  for (const line of [`${sha256}  -`, `${sha256} *-`, `${sha256} -`, `\\${sha256}  -`, `SHA2-256(stdin)= ${sha256}`, `(stdin)= ${sha256}`, `SHA256 (stdin) = ${sha256}`]) {
+  for (const line of [`${sha256}  -`, `${sha256} *-`, `${sha256} -`, `\\${sha256}  -`, `SHA256 (-) = ${sha256}`, `SHA2-256(stdin)= ${sha256}`, `(stdin)= ${sha256}`, `SHA256 (stdin) = ${sha256}`]) {
     const parsed = parseExpected(line);
     assert.deepStrictEqual(parsed.entries.map(entry => [entry.hex, entry.file]), [[sha256, '']], line);
     assert.deepStrictEqual(parsed.files, [], line);
