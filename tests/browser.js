@@ -71,6 +71,17 @@ async function verdicts(page, url) {
   await page.locator('.digest-row').waitFor();
   await banner(page, 'info', /没有当前文件/);
   assert.equal(await page.locator('.match-pill').count(), 0);
+  await choose(page, 'other.txt');
+  await compute(page);
+  await banner(page, 'match', /SHA-256/);
+  await choose(page, 'other.txt', 'def');
+  await compute(page);
+  await banner(page, 'mismatch', /不一致/);
+  await expected(page, `SHA256 (other.txt) = ${checksum('def')}`);
+  await banner(page, 'match', /SHA-256/);
+  await choose(page, 'current.txt');
+  await compute(page);
+  await banner(page, 'info', /没有当前文件/);
   await expected(page, checksum('abc', 'sha3-256'));
   await banner(page, 'info', /仍有算法未计算/);
   await page.locator('#applySuggested').click();
