@@ -621,6 +621,10 @@ async function main() {
   const normalized = parseExpected(`${sha256}  café.iso\n${'f'.repeat(64)}  cafe\u0301.iso`);
   assert.strictEqual(entriesForFile(normalized.entries, 'café.iso').entries[0].hex, sha256);
   assert.strictEqual(entriesForFile(normalized.entries, 'cafe\u0301.iso').entries[0].hex, 'f'.repeat(64));
+  const nfcFirst = parseExpected(`${sha256}  a/café.iso \n${sha256}  b/café.iso\n${sha256}  c/café.iso `);
+  assert.deepStrictEqual(entriesForFile(nfcFirst.entries, 'cafe\u0301.iso', nfcFirst.files).entries.map(entry => entry.path), ['b/café.iso']);
+  assert.strictEqual(entriesForFile(nfcFirst.entries, 'cafe\u0301.iso ', nfcFirst.files).issue, 'ambiguous');
+  assert.strictEqual(entriesForFile(nfcFirst.entries, ' café.iso', nfcFirst.files).issue, 'ambiguous');
   // 粘贴的校验行常带行尾空格或多余的前导空格；只有精确和 NFC 都对不上时才忽略首尾空白，精确匹配仍然优先。
   for (const line of [`${sha256}  ubuntu.iso `, `${sha256}  ubuntu.iso\t`, `${sha256}   ubuntu.iso`, `${sha256} LICENSE `]) {
     const padded = parseExpected(line);
