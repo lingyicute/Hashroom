@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-BLrK22W/ZirkRibn8u3MGaIZfQF5HfjN6NpXSdjc8Y4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-7+X3rvHXssWxNIPnrNJJQtJGaK0x0+9d7ucKL9+Ee+c='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f5fa">
   <title>Hashroom 文件摘要小助手 by lingyicute</title>
@@ -2409,6 +2409,7 @@
     }
 
     function hexValue(value) {
+      if (/^[0-9a-f]+$/i.test(value)) return value.toLowerCase();
       const groups = value.trim().split(/\s*[:：,，_\-]\s*|\s+/);
       let hex = '';
       for (const group of groups) {
@@ -2497,7 +2498,8 @@
 
     function parseDigestLine(content, tag) {
       if (tag) return [labelledField(tag, content)];
-      if (hexValue(content)) return [digestField(content)];
+      const plain = digestField(content);
+      if (plain.hex || plain.strayLength) return [plain];
       const tokens = content.trim().split(/\s+/);
       if (tokens.length <= MAX_NAMES_PER_LINE) {
         const integrity = tokens.map(integrityField);
