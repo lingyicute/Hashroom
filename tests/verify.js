@@ -685,6 +685,17 @@ async function main() {
     const parsed = parseExpected(`SHA256: ${grouped}  ${file}`);
     assert.deepStrictEqual(parsed.entries, [{algorithm: 'SHA-256', hex: sha256, file, path: file}]);
   }
+  // 无标签时，不能在首个可用长度停下，把余下的十六进制组当成路径的一部分。
+  for (const [hex, width, separator, path] of [
+    [sha256, 8, ' ', 'release.iso'],
+    [sha256, 2, '\t', 'dir/release.iso'],
+    [sha256.repeat(2), 16, ' ', 'dir/new release.iso'],
+    [sha256, 8, ' ', 'cafe release.iso']
+  ]) {
+    const line = hex.match(new RegExp(`.{${width}}`, 'g')).join(' ') + separator + path;
+    const file = path.slice(path.lastIndexOf('/') + 1);
+    assert.deepStrictEqual(parseExpected(line).entries, [{algorithm: null, hex, file, path}], line);
+  }
   assert.strictEqual(parseExpected(`${spaced}  trailing garbage`).invalid, true);
   assert.strictEqual(parseExpected(`sha256sum ${spaced.slice(0, -1)}  release.iso`).malformed.strayLength, 63);
   for (const line of [`${sha256}  stdin`, `${sha256} *stdin`, `SHA256 hash of stdin:\n${sha256}`, `SHA256 (./stdin) = ${sha256}`]) {

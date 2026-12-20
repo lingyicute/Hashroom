@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-bil5CIKjns/yeetgn533J4FSM3AYXHLWFygB1cktXY4='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-yO/WqfLNi9kFD68PAqeEZnD7Gp1PYfL65qz9MWf7ilI='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f5fa">
   <title>Hashroom 文件摘要小助手 by lingyicute</title>
@@ -2619,6 +2619,8 @@
         if (value.length <= 16 && /^[0-9a-f]{2,16}[ \t]/i.test(name) && !hexValue(normalizeDigest(name))) {
           let hex = hexValue(normalizeDigest(value));
           let pos = value.length;
+          // 路径中的点或斜杠会让前面的摘要组也像文件名。保留能接上文件名的最长有效摘要。
+          let digestEnd = 0;
           while (pos < payload.length && hex.length < 128) {
             const next = payload.slice(pos).match(/^([ \t]+)([0-9a-f]{2,16})(?=[ \t]|$)/i);
             if (!next) break;
@@ -2627,9 +2629,13 @@
             if (isValidDigest(hex)) {
               const tail = payload.slice(pos).match(/^[ \t]+(\S[\s\S]*)$/);
               if (tail && (isPathLike(tail[1]) || isSingleName(tail[1]))) {
-                return {tag, content: payload.slice(0, pos), ...checksumFile(tail[1])};
+                digestEnd = pos;
               }
             }
+          }
+          if (digestEnd) {
+            const file = payload.slice(digestEnd).replace(/^[ \t]+/, '');
+            return {tag, content: payload.slice(0, digestEnd), ...checksumFile(file)};
           }
         }
         if (isPathLike(name) || (isSingleName(name) && isValidDigest(value))) {
