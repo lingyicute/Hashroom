@@ -679,6 +679,12 @@ async function main() {
     const parsed = parseExpected(line);
     assert.deepStrictEqual(parsed.entries.map(entry => [entry.algorithm, entry.hex, entry.file]), [[algorithm, sha256, file]], line);
   }
+  for (const space of ['\u00a0', '\u3000', '\u2028', '\u2029', '\u202f']) {
+    const file = `a${space}b\u200b.iso`;
+    const grouped = sha256.match(/../g).join(`\u200b${space}`);
+    const parsed = parseExpected(`SHA256: ${grouped}  ${file}`);
+    assert.deepStrictEqual(parsed.entries, [{algorithm: 'SHA-256', hex: sha256, file, path: file}]);
+  }
   assert.strictEqual(parseExpected(`${spaced}  trailing garbage`).invalid, true);
   assert.strictEqual(parseExpected(`sha256sum ${spaced.slice(0, -1)}  release.iso`).malformed.strayLength, 63);
   for (const line of [`${sha256}  stdin`, `${sha256} *stdin`, `SHA256 hash of stdin:\n${sha256}`, `SHA256 (./stdin) = ${sha256}`]) {
