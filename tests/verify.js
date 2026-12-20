@@ -669,6 +669,8 @@ async function main() {
     [`sha256sum ${spaced}  release.iso`, 'SHA-256', 'release.iso'],
     [`SHA256: ${spaced}  release.iso`, 'SHA-256', 'release.iso'],
     [`SHA-256: ${sha256.match(/.{4}/g).join(':')}  release.iso`, 'SHA-256', 'release.iso'],
+    [`SHA256: ${sha256.match(/../g).join(':')} release.iso`, 'SHA-256', 'release.iso'],
+    [`${sha256.match(/.{8}/g).join('-')}\tLICENSE`, null, 'LICENSE'],
     [`${spaced}  LICENSE`, null, 'LICENSE'],
     [`sha256sum ${spaced}  说明`, 'SHA-256', '说明'],
     [`SHA-256: ${spaced} release.iso`, 'SHA-256', 'release.iso'],
