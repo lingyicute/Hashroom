@@ -430,6 +430,22 @@ async function main() {
     assert.strictEqual(parsed.entries[0].hex.length, length, line);
   });
   assert.strictEqual(parseExpected('CRC32 (deadbeef) = cbf43926').entries[0].hex, 'cbf43926');
+  // 以两个十进制组开头的分组摘要不是 POSIX cksum 输出。
+  for (const [digest, size] of [
+    ['12345678901234567890123456789012', 2],
+    ['10325476deadbeefcafebabe01234567', 4],
+    ['7452777868389388deadbeefcafebabe', 8],
+    ['5582abcd', 2]
+  ]) {
+    const grouped = digest.match(new RegExp(`.{${size}}`, 'g')).join(' ');
+    for (const [suffix, file] of [['', ''], ['  file.iso', 'file.iso'], [' file.iso', 'file.iso']]) {
+      const parsed = parseExpected(grouped + suffix);
+      assert.deepStrictEqual(parsed.entries.map(entry => [entry.hex, entry.file]), [[digest, file]], grouped + suffix);
+    }
+  }
+  for (const line of ['4038471 1234567', '4038471 1234567 file.iso', '12345678 123 file.iso']) {
+    assert.deepStrictEqual(parseExpected(line).unsupported, ['POSIX cksum'], line);
+  }
   // GNU coreutils 的文件名转义不能把带名字的条目变成无名条目。
   for (const [line, algorithm, file] of [
     [`\\${sha256}  a\\nb.txt`, null, 'a\nb.txt'],

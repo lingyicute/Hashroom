@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-a6JTGnaOOXQ0nTXxp0+3NfDCcWH6yAVo3i727HgQOWo='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-/1tpW4sGlXX6uxCHFUqqEbU4mrgxbEY9WEP9x9eqlhM='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f5fa">
   <title>Hashroom 文件摘要小助手 by lingyicute</title>
@@ -2563,7 +2563,13 @@
       // POSIX cksum 的十进制校验和、大小和可选文件名即使恰好都是十六进制字符，也不能按本工具的摘要比对。
       const posix = allowPosix && !escaped && text.match(/^(0|[1-9]\d{0,9}) (?:0|[1-9]\d*)(?: ([\s\S]*))?$/);
       if (posix && Number(posix[1]) <= 0xffffffff) {
-        return {tag: 'POSIX cksum', content: posix[1], ...(posix[2] ? checksumFile(posix[2]) : {})};
+        // 分组摘要也可能以两个十进制组开头：各组等宽，拼起来是完整摘要；较短的摘要只认两位一组。
+        const groups = (splitChecksumLine(line, false).content || '').trim().split(/[ \t]+/);
+        const width = groups[0].length;
+        const digits = hexValue(normalizeDigest(groups.join(' '))).length;
+        const grouped = HASH_LENGTHS.has(digits) && (width === 2 || digits >= 32) &&
+          groups.every((group, i) => i < groups.length - 1 ? group.length === width : group.length <= width);
+        if (!grouped) return {tag: 'POSIX cksum', content: posix[1], ...(posix[2] ? checksumFile(posix[2]) : {})};
       }
       // 算法名后面可以带冒号或等号再接摘要和文件名，如 `SHA256: 摘要  文件`、`--sha256 摘要  文件`。
       const prefixed = text.match(/^((?:--)?[a-z][\w/-]*)(?:[ \t]*[:=：][ \t]*|[ \t]+)([\s\S]+)$/i);
