@@ -732,6 +732,10 @@ async function main() {
     assert.strictEqual(entriesForFile(parsed.entries, 'stdin', parsed.files).entries.length, 1, line);
     assert.strictEqual(entriesForFile(parsed.entries, 'other.iso', parsed.files).entries.length, 0, line);
   }
+  // Linux 和 macOS 上的 Get-FileHash 同样用空格补齐列宽，不能把同一路径当成两个。
+  const columns = parseExpected(`SHA256          ${sha256}       /tmp/file.iso\nMD5             ${'d'.repeat(32)}                              /tmp/file.iso`);
+  const sameFile = entriesForFile(columns.entries, 'file.iso', columns.files);
+  assert.strictEqual(sameFile.entries.length, 2);
   // CertUtil 按输入原样打印路径，相对路径不带盘符或 .\ 前缀。
   const relative = parseExpected(`SHA256 hash of downloads\\file.iso:\n${sha256}`);
   assert.strictEqual(entriesForFile(relative.entries, 'file.iso', relative.files).entries.length, 1);

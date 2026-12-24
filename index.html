@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-IwcNrhTPpeWtvaUGQIpUhpue55Zw8TzVQamCGJN4E4A='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-F/F90jhvNTGdUvosc9EUL+sow37+1Z1Qrj/7o/touOs='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f5fa">
   <title>Hashroom 文件摘要小助手 by lingyicute</title>
@@ -2589,7 +2589,8 @@
         if (!isGrouped) {
           // PowerShell 的列宽填充不属于绝对路径；GNU 标记后的文件名则必须原样保留。
           const unpadded = sum[3].replace(/^[ \t]+/, '');
-          const tablePath = !escaped && tag && !/sum$/i.test(tag) && WINDOWS_PATH.test(unpadded);
+          const tablePath = !escaped && tag && !/sum$/i.test(tag) &&
+              (unpadded.startsWith('/') || WINDOWS_PATH.test(unpadded));
           const name = tablePath ? unpadded : sum[3];
           return {tag, content: sum[1], ...checksumFile(name, escaped)};
         }
