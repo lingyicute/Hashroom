@@ -443,6 +443,14 @@ async function main() {
       assert.deepStrictEqual(parsed.entries.map(entry => [entry.hex, entry.file]), [[digest, file]], grouped + suffix);
     }
   }
+  // 两侧带空格的分隔符分组后，单空格接文件名时仍应拼回完整摘要。
+  for (const separator of ['-', ':', '，']) {
+    const digest = sha256.match(/.{8}/g).join(` ${separator} `);
+    for (const name of ['file.iso', 'LICENSE']) {
+      const parsed = parseExpected(`${digest} ${name}`);
+      assert.deepStrictEqual(parsed.entries.map(entry => [entry.hex, entry.file]), [[sha256, name]], `${separator} ${name}`);
+    }
+  }
   for (const line of ['4038471 1234567', '4038471 1234567 file.iso', '12345678 123 file.iso']) {
     assert.deepStrictEqual(parseExpected(line).unsupported, ['POSIX cksum'], line);
   }
