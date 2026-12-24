@@ -732,6 +732,9 @@ async function main() {
     assert.strictEqual(entriesForFile(parsed.entries, 'stdin', parsed.files).entries.length, 1, line);
     assert.strictEqual(entriesForFile(parsed.entries, 'other.iso', parsed.files).entries.length, 0, line);
   }
+  // CertUtil 按输入原样打印路径，相对路径不带盘符或 .\ 前缀。
+  const relative = parseExpected(`SHA256 hash of downloads\\file.iso:\n${sha256}`);
+  assert.strictEqual(entriesForFile(relative.entries, 'file.iso', relative.files).entries.length, 1);
   const dashFile = parseExpected(`SHA256 hash of -:\n${sha256}`);
   assert.deepStrictEqual(dashFile.files, [{file: '-', path: '-'}]);
   assert.strictEqual(entriesForFile(dashFile.entries, '-', dashFile.files).entries.length, 1);

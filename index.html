@@ -10,7 +10,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy"
-    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-vQcis7CQF//y5S9WkbMRVJ7Ofo5wSubVoOOuik4fK3E='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+    content="default-src 'none'; script-src 'sha256-iDnhUlyAE+38tXFfALFW8Qzn0vop6N//Oxs1fnhroPQ=' 'sha256-IwcNrhTPpeWtvaUGQIpUhpue55Zw8TzVQamCGJN4E4A='; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="theme-color" content="#f7f5fa">
   <title>Hashroom 文件摘要小助手 by lingyicute</title>
@@ -2711,7 +2711,8 @@
           }
           // CertUtil 的标签与文件名在摘要的上一行。
           const cert = line.match(/^([a-z][\w/-]*) hash of (?:file )?([\s\S]+):\s*$/i);
-          const record = cert ? {tag: cert[1], content: '', ...fileRecord(cert[2])} : splitChecksumLine(line);
+          // CertUtil 只在 Windows 上运行，标题里的反斜杠一定是路径分隔符。
+          const record = cert ? {tag: cert[1], content: '', ...fileRecord(cert[2].replace(/\\/g, '/'))} : splitChecksumLine(line);
           if (cert && i + 1 < rows.length && rows[i + 1].length <= MAX_LINE_LENGTH) {
             const next = rows[i + 1].replace(/^[ \t]+/, '');
             // 下一行必须只有摘要；带十六进制文件名的独立清单条目不属于这个标题。
