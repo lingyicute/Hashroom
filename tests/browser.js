@@ -81,6 +81,7 @@ async function verdicts(page, url) {
   await banner(page, 'match', /SHA-256/);
   await choose(page, 'current.txt');
   await compute(page);
+  await page.locator('.digest-row').waitFor();
   await banner(page, 'info', /没有当前文件/);
   await expected(page, checksum('abc', 'sha3-256'));
   await banner(page, 'info', /仍有算法未计算/);
